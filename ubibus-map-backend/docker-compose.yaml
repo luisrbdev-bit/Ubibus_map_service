@@ -1,0 +1,25 @@
+services:
+  osrm-setup:
+    image: osrm/osrm-backend
+    container_name: ubibus_routing_setup
+    # Interceptamos para crear el enlace simbólico antes de que corra cualquier comando de preparación
+    entrypoint: ["sh", "-c", "ln -sf /data/import/jalisco-latest.osm.pbf /data/jalisco-latest.osm.pbf && exec \"$$@\"", "_"]
+    volumes:
+      - ./data:/data                  # arpeta local donde OSRM guardará sus grafos procesados
+      - script_osm_shared_data:/data/import/ # Conectamos el volumen compartido externo
+    restart: "no"
+
+  osrm-server:
+    image: osrm/osrm-backend
+    container_name: ubibus_routing_server
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/data                  # El servidor definitivo solo necesita leer los grafos de la carpeta local
+    command: osrm-routed --algorithm mld /data/jalisco-latest.osrm
+    restart: always
+
+volumes:
+  # Declaramos el volumen compartido como externo (el que creó tu actualizador)
+  script_osm_shared_data:
+    external: true

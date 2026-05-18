@@ -1,0 +1,26 @@
+services:
+  osm-server:
+    image: overv/openstreetmap-tile-server
+    container_name: ubibus_map_server
+    # Interceptamos la ejecución para crear el enlace simbólico dinámicamente antes de correr el script nativo (/run.sh)
+    entrypoint: ["sh", "-c", "ln -sf /data/import/jalisco-latest.osm.pbf /data/region.osm.pbf && exec /run.sh \"$$@\"", "_"]
+    command: run
+    ports:
+      - "8080:80"      # Puerto para las teselas (PNG)
+    volumes:
+      - osm-data:/data/database/      # Datos de PostgreSQL
+      # Conectamos el volumen compartido donde el actualizador guarda los mapas
+      - script_osm_shared_data:/data/import/
+    environment:
+      - THREADS=6      
+      - ALLOW_CORS=enabled
+      - CACHE=1500     # Asigna ~1.5GB de RAM para acelerar la importación/indexación de datos
+    shm_size: "2gb" 
+    restart: always
+
+volumes:
+  osm-data:
+  
+  # Declaramos el volumen compartido como externo para que use el mismo del contenedor actualizador
+  script_osm_shared_data:
+    external: true

@@ -1,0 +1,21 @@
+# Usamos una imagen ligera de Python basada en Debian
+FROM python:3.11-slim
+
+# Instalar osmium-tool en el sistema operativo del contenedor
+RUN apt-get update && apt-get install -y \
+    osmium-tool \
+    aria2 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Crear una carpeta para el script
+WORKDIR /app
+
+# Copiar e instalar las dependencias de Python
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copiar el script de actualización
+COPY update_osm.py .
+
+# Comando para ejecutar el script
+CMD ["python", "/app/update_osm.py"]

@@ -1,0 +1,11 @@
+services:
+  # Contenedor que descarga y recorta el OSM
+  osm-updater:
+    build: .
+    container_name: osm_updater
+    volumes:
+      - osm_shared_data:/data
+
+# Definición del volumen compartido
+volumes:
+  osm_shared_data:
